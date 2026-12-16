@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_macro_varexist",
+  "source_file": "testcodes.sas",
+  "source_blob_sha": "4cb9412cd349e043165679762f3b3944373637a4",
+  "source_commit": "460716646d3a12f3e3c24475f9c477326b4178cb",
+  "notes": "varexist macro definition unchanged; the three %put calls replaced with callers that return position, length and the not-found case (no %put ERROR: paths)"
+}
