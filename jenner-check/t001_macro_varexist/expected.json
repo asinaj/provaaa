@@ -1,0 +1,21 @@
+{
+  "_captured_at": "2026-12-16T10:13:19Z",
+  "_captured_run_id": "r_1f24e11b4c824998bb55ef9518f1edba",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "Position of MSRP: 6",
+    "Missing variable: 0",
+    "MLOGIC(VAREXIST):  Ending execution."
+  ],
+  "log_does_not_contain": [
+    "ERROR: The",
+    "ERROR: Variable",
+    "ERROR: File",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

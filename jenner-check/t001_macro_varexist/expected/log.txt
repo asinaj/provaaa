@@ -1,0 +1,198 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          options symbolgen mprint mlogic VALIDVARNAME=any;
+NOTE: Option VALIDVARNAME changed to ANY.
+5
+6          * info could be LEN length FMT format INFMT LABEL TYPE;
+7          %macro varexist(data,var,info);
+8          	%local macro  parmerr  ds  rc  varnum;
+9          	%let macro = &sysmacroname;
+10         	%let ds = %sysfunc(open(&data)); /* opens a SAS dataset*/
+11
+12         	%if (&ds) %then /* if dataset is opened successfully*/
+13         		%do;
+14         			%let var_position = %sysfunc(varnum(&ds, &var)); /* position of variable in dataset*/
+15         			%let var_type = %sysfunc(vartype(&ds, &var_position));
+16         			%let var_fmt = %sysfunc(varfmt(&ds, &var_position));
+17
+18         			%if (&var_position) %then /* if varnum > 0 so variable exists*/
+19         				%do;
+20         					%if (%length(&info)) %then /* if a third parameter is mentioned*/
+21         						%do;
+22         							%if (&info eq num) %then /* NUM means column position number should be found*/
+23         								%do;
+24         									%put ERROR: "Position of variable is number &var_position";  /*contains the position number of the column*/
+25         								%end;
+26         							%else %if (&info eq type) %then
+27         								%do;
+28         									%put ERROR: "Type of variable is &var_type";
+29         								%end;
+30         							%else %if (&info eq fmt) %then
+31         								%do;
+32         									%put ERROR: "Format of variable is &var_fmt";
+33         								%end;
+34         							%else
+35         								%do;
+36         									%sysfunc(var&info(&ds,&var_position));
+37         							/* VARLEN length of a variable, VARFMT,.. VARTYPEVARLEN requires position of column in 2nd argument*/
+38         								%end;
+39         						%end;
+40         					%else /* A third parameter is not mentioned*/
+41         						%do;
+42         							&var_position /* returns position of variable*/
+43         						%end;
+44         				%end;
+45         			%else 0; /* variable is not found in dataset*/
+46         			%let rc = %sysfunc(close(&ds)); /* closing dataset*/
+47         		%end;
+48         	%else 0; /* No access to dataset*/
+49         %mend varexist;
+50
+51         %put Position of MSRP: %varexist(sashelp.cars, MSRP);
+52         %put Length of MSRP: %varexist(sashelp.cars, MSRP, len);
+53         %put Missing variable: %varexist(sashelp.cars, NOSUCHVAR);
+MLOGIC(VAREXIST):  Beginning execution.
+MLOGIC(VAREXIST):  Parameter DATA has value sashelp.cars
+MLOGIC(VAREXIST):  Parameter VAR has value MSRP
+MLOGIC(VAREXIST):  Parameter INFO has value 
+MLOGIC(VAREXIST):  %LOCAL  MACRO  PARMERR  DS  RC  VARNUM
+SYMBOLGEN:  Macro variable SYSMACRONAME resolves to VAREXIST
+MLOGIC(VAREXIST):  %LET (variable name is MACRO)
+SYMBOLGEN:  Macro variable DATA resolves to sashelp.cars
+MLOGIC(VAREXIST):  %LET (variable name is DS)
+SYMBOLGEN:  Macro variable DS resolves to 1
+MLOGIC(VAREXIST):  %IF condition (&ds) is TRUE
+SYMBOLGEN:  Macro variable DS resolves to 1
+SYMBOLGEN:  Macro variable VAR resolves to MSRP
+MLOGIC(VAREXIST):  %LET (variable name is VAR_POSITION)
+SYMBOLGEN:  Macro variable DS resolves to 1
+SYMBOLGEN:  Macro variable VAR_POSITION resolves to 6
+MLOGIC(VAREXIST):  %LET (variable name is VAR_TYPE)
+SYMBOLGEN:  Macro variable DS resolves to 1
+SYMBOLGEN:  Macro variable VAR_POSITION resolves to 6
+MLOGIC(VAREXIST):  %LET (variable name is VAR_FMT)
+SYMBOLGEN:  Macro variable VAR_POSITION resolves to 6
+MLOGIC(VAREXIST):  %IF condition (&var_position) is TRUE
+SYMBOLGEN:  Macro variable INFO resolves to 
+SYMBOLGEN:  Macro variable DS resolves to 1
+SYMBOLGEN:  Macro variable VAR resolves to MSRP
+MLOGIC(VAREXIST):  %LET (variable name is VAR_POSITION)
+SYMBOLGEN:  Macro variable DS resolves to 1
+SYMBOLGEN:  Macro variable VAR_POSITION resolves to 6
+MLOGIC(VAREXIST):  %LET (variable name is VAR_TYPE)
+SYMBOLGEN:  Macro variable DS resolves to 1
+SYMBOLGEN:  Macro variable VAR_POSITION resolves to 6
+MLOGIC(VAREXIST):  %LET (variable name is VAR_FMT)
+SYMBOLGEN:  Macro variable INFO resolves to 
+MLOGIC(VAREXIST):  %IF condition (%length(&info)) is FALSE
+SYMBOLGEN:  Macro variable DS resolves to 1
+SYMBOLGEN:  Macro variable VAR resolves to MSRP
+MLOGIC(VAREXIST):  %LET (variable name is VAR_POSITION)
+SYMBOLGEN:  Macro variable DS resolves to 1
+SYMBOLGEN:  Macro variable VAR_POSITION resolves to 6
+MLOGIC(VAREXIST):  %LET (variable name is VAR_TYPE)
+SYMBOLGEN:  Macro variable DS resolves to 1
+SYMBOLGEN:  Macro variable VAR_POSITION resolves to 6
+MLOGIC(VAREXIST):  %LET (variable name is VAR_FMT)
+SYMBOLGEN:  Macro variable DS resolves to 1
+MLOGIC(VAREXIST):  %LET (variable name is RC)
+SYMBOLGEN:  Macro variable VAR_POSITION resolves to 6
+MPRINT(VAREXIST):   6
+MLOGIC(VAREXIST):  Ending execution.
+Position of MSRP: 6
+MLOGIC(VAREXIST):  Beginning execution.
+MLOGIC(VAREXIST):  Parameter DATA has value sashelp.cars
+MLOGIC(VAREXIST):  Parameter VAR has value MSRP
+MLOGIC(VAREXIST):  Parameter INFO has value len
+MLOGIC(VAREXIST):  %LOCAL  MACRO  PARMERR  DS  RC  VARNUM
+SYMBOLGEN:  Macro variable SYSMACRONAME resolves to VAREXIST
+MLOGIC(VAREXIST):  %LET (variable name is MACRO)
+SYMBOLGEN:  Macro variable DATA resolves to sashelp.cars
+MLOGIC(VAREXIST):  %LET (variable name is DS)
+SYMBOLGEN:  Macro variable DS resolves to 2
+MLOGIC(VAREXIST):  %IF condition (&ds) is TRUE
+SYMBOLGEN:  Macro variable DS resolves to 2
+SYMBOLGEN:  Macro variable VAR resolves to MSRP
+MLOGIC(VAREXIST):  %LET (variable name is VAR_POSITION)
+SYMBOLGEN:  Macro variable DS resolves to 2
+SYMBOLGEN:  Macro variable VAR_POSITION resolves to 6
+MLOGIC(VAREXIST):  %LET (variable name is VAR_TYPE)
+SYMBOLGEN:  Macro variable DS resolves to 2
+SYMBOLGEN:  Macro variable VAR_POSITION resolves to 6
+MLOGIC(VAREXIST):  %LET (variable name is VAR_FMT)
+SYMBOLGEN:  Macro variable VAR_POSITION resolves to 6
+MLOGIC(VAREXIST):  %IF condition (&var_position) is TRUE
+SYMBOLGEN:  Macro variable INFO resolves to len
+SYMBOLGEN:  Macro variable DS resolves to 2
+SYMBOLGEN:  Macro variable VAR resolves to MSRP
+MLOGIC(VAREXIST):  %LET (variable name is VAR_POSITION)
+SYMBOLGEN:  Macro variable DS resolves to 2
+SYMBOLGEN:  Macro variable VAR_POSITION resolves to 6
+MLOGIC(VAREXIST):  %LET (variable name is VAR_TYPE)
+SYMBOLGEN:  Macro variable DS resolves to 2
+SYMBOLGEN:  Macro variable VAR_POSITION resolves to 6
+MLOGIC(VAREXIST):  %LET (variable name is VAR_FMT)
+SYMBOLGEN:  Macro variable INFO resolves to len
+MLOGIC(VAREXIST):  %IF condition (%length(&info)) is TRUE
+SYMBOLGEN:  Macro variable INFO resolves to len
+MLOGIC(VAREXIST):  %IF condition (&info eq num) is FALSE
+SYMBOLGEN:  Macro variable INFO resolves to len
+MLOGIC(VAREXIST):  %IF condition (&info eq type) is FALSE
+SYMBOLGEN:  Macro variable INFO resolves to len
+MLOGIC(VAREXIST):  %IF condition (&info eq fmt) is FALSE
+SYMBOLGEN:  Macro variable DS resolves to 2
+SYMBOLGEN:  Macro variable VAR resolves to MSRP
+MLOGIC(VAREXIST):  %LET (variable name is VAR_POSITION)
+SYMBOLGEN:  Macro variable DS resolves to 2
+SYMBOLGEN:  Macro variable VAR_POSITION resolves to 6
+MLOGIC(VAREXIST):  %LET (variable name is VAR_TYPE)
+SYMBOLGEN:  Macro variable DS resolves to 2
+SYMBOLGEN:  Macro variable VAR_POSITION resolves to 6
+MLOGIC(VAREXIST):  %LET (variable name is VAR_FMT)
+SYMBOLGEN:  Macro variable DS resolves to 2
+MLOGIC(VAREXIST):  %LET (variable name is RC)
+SYMBOLGEN:  Macro variable INFO resolves to len
+SYMBOLGEN:  Macro variable DS resolves to 2
+SYMBOLGEN:  Macro variable VAR_POSITION resolves to 6
+MPRINT(VAREXIST):   8;
+MLOGIC(VAREXIST):  Ending execution.
+Length of MSRP:  	 	 	    	   			 			  			8
+MLOGIC(VAREXIST):  Beginning execution.
+MLOGIC(VAREXIST):  Parameter DATA has value sashelp.cars
+MLOGIC(VAREXIST):  Parameter VAR has value NOSUCHVAR
+MLOGIC(VAREXIST):  Parameter INFO has value 
+MLOGIC(VAREXIST):  %LOCAL  MACRO  PARMERR  DS  RC  VARNUM
+SYMBOLGEN:  Macro variable SYSMACRONAME resolves to VAREXIST
+MLOGIC(VAREXIST):  %LET (variable name is MACRO)
+SYMBOLGEN:  Macro variable DATA resolves to sashelp.cars
+MLOGIC(VAREXIST):  %LET (variable name is DS)
+SYMBOLGEN:  Macro variable DS resolves to 3
+MLOGIC(VAREXIST):  %IF condition (&ds) is TRUE
+SYMBOLGEN:  Macro variable DS resolves to 3
+SYMBOLGEN:  Macro variable VAR resolves to NOSUCHVAR
+MLOGIC(VAREXIST):  %LET (variable name is VAR_POSITION)
+SYMBOLGEN:  Macro variable DS resolves to 3
+SYMBOLGEN:  Macro variable VAR_POSITION resolves to 0
+MLOGIC(VAREXIST):  %LET (variable name is VAR_TYPE)
+SYMBOLGEN:  Macro variable DS resolves to 3
+SYMBOLGEN:  Macro variable VAR_POSITION resolves to 0
+MLOGIC(VAREXIST):  %LET (variable name is VAR_FMT)
+SYMBOLGEN:  Macro variable VAR_POSITION resolves to 0
+MLOGIC(VAREXIST):  %IF condition (&var_position) is FALSE
+SYMBOLGEN:  Macro variable DS resolves to 3
+SYMBOLGEN:  Macro variable VAR resolves to NOSUCHVAR
+MLOGIC(VAREXIST):  %LET (variable name is VAR_POSITION)
+SYMBOLGEN:  Macro variable DS resolves to 3
+SYMBOLGEN:  Macro variable VAR_POSITION resolves to 0
+MLOGIC(VAREXIST):  %LET (variable name is VAR_TYPE)
+SYMBOLGEN:  Macro variable DS resolves to 3
+SYMBOLGEN:  Macro variable VAR_POSITION resolves to 0
+MLOGIC(VAREXIST):  %LET (variable name is VAR_FMT)
+SYMBOLGEN:  Macro variable DS resolves to 3
+MLOGIC(VAREXIST):  %LET (variable name is RC)
+MPRINT(VAREXIST):   0
+MLOGIC(VAREXIST):  Ending execution.
+Missing variable: 0
+
